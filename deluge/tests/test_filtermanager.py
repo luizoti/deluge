@@ -71,3 +71,12 @@ def test_filter_torrent_ids_scalar_value_still_works():
 def test_filter_torrent_ids_empty_list_matches_no_label():
     fm = make_filter_manager(STATUS, {})
     assert fm.filter_torrent_ids({"label": [""]}) == ["t3"]
+
+
+def test_get_filter_tree_owner_has_all():
+    status = {"t1": {"owner": "localclient"}, "t2": {"owner": "admin"}}
+    fm = make_filter_manager(status, {"owner": lambda: {"All": 0, "": 0}})
+    counts = dict(fm.get_filter_tree()["owner"])
+    assert counts["All"] == 2
+    assert counts["localclient"] == 1
+    assert counts["admin"] == 1
